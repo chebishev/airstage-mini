@@ -31,7 +31,7 @@ Other Zepp OS devices may be supported depending on their API level and display 
 
 The application requires the AIRSTAGE Mini API backend:
 
-[ AIRSTAGE Mini API ](https://github.com/chebishev/airstage-mini-api)
+[Airstage Mini API](https://github.com/chebishev/airstagemini-api) Inspired by [pyairstage](https://github.com/danielkaldheim/pyairstage)
 
 ## Security
 
