@@ -44,5 +44,5 @@ HTTPS is recommended to protect communication between the smartwatch and the bac
 MIT License
 
 ## Screenshots
-[!Image](/screenshots/round.png)
-[!Image](/screenshots/square.png.png)
+![Image](./screenshots/round.png)
+![Image](./screenshots/square.png.png)
