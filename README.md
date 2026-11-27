@@ -1,8 +1,8 @@
-# AIRSTAGE Mini – Zepp OS
+# Airstage Mini – Zepp OS
 
-A companion application for controlling Fujitsu AIRSTAGE air conditioners directly from Amazfit smartwatches running Zepp OS.
+A companion application for controlling Fujitsu Airstage air conditioners directly from Amazfit smartwatches running Zepp OS.
 
-The application communicates with the AIRSTAGE Mini API backend to retrieve the air conditioner status and send control commands.
+The application communicates with the Airstage Mini API backend to retrieve the air conditioner status and send control commands.
 
 ## Features
 
@@ -16,16 +16,16 @@ The application communicates with the AIRSTAGE Mini API backend to retrieve the 
 ## Requirements
 
 - Amazfit smartwatch running Zepp OS
-- AIRSTAGE Mini API backend
+- Airstage Mini API backend
 - Network connection between the smartwatch and the API
 
 ## Supported Devices
 
 Developed and tested primarily on:
 
-- Amazfit Balance 2
+- Amazfit GTR 4, Balance, Balance 2, Bip 6
 
-Other Zepp OS devices may be supported depending on their API level and display configuration.
+Supported devices - API Level 3+
 
 ## Backend
 
@@ -42,3 +42,7 @@ HTTPS is recommended to protect communication between the smartwatch and the bac
 ## License
 
 MIT License
+
+## Screenshots
+[!Image](/screenshots/round.png)
+[!Image](/screenshots/square.png.png)
