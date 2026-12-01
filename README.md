@@ -11,6 +11,10 @@ The application communicates with the Airstage Mini API backend to retrieve the 
 - Change operating mode
 - Adjust target temperature
 - Change fan speed
+- There are settings where you can set:
+-- Your own API_KEY
+-- Your own server URL
+-- Your own endpoints for getting/setting state of the AC
 - Support for round and square smartwatch displays
 
 ## Requirements
@@ -46,3 +50,4 @@ MIT License
 ## Screenshots
 ![Image](./screenshots/round.png)
 ![Image](./screenshots/square.png)
+![Image](./screenshots/settings.jpg)

@@ -1,4 +1,3 @@
-import { log as Logger } from "@zos/utils";
 import { BasePage } from "@zeppos/zml/base-page";
 import {
   createWidget,
@@ -10,9 +9,16 @@ import { MODE, FAN, TEMPERATURES, STATES } from "../modules/constants";
 import { Vibrator } from "@zos/sensor";
 import { setPageBrightTime } from "@zos/display";
 
-const logger = Logger.getLogger("airstage_mini");
 const vibrator = new Vibrator();
 let messageWidget = null
+let pickerWidget = null
+
+showMessage = (text) => {
+  messageWidget = createWidget(widget.TEXT, {
+    ...FETCH_RESULT_TEXT,
+    text: text,
+  })
+}
 
 Page(
   BasePage({
@@ -29,12 +35,19 @@ Page(
       this.fetchStatus();
     },
 
+    removeMessage() {
+      if (messageWidget) {
+        deleteWidget(messageWidget);
+        messageWidget = null;
+      }
+      if (this.state.message) {
+        this.state.message = null;
+      }
+    },
+
     fetchStatus() {
       this.state.message = "Loading AC state..."
-      messageWidget = createWidget(widget.TEXT, {
-        ...FETCH_RESULT_TEXT,
-        text: this.state.message,
-      })
+      showMessage(this.state.message)
 
       this.request({
         method: "GET_STATUS",
@@ -44,12 +57,8 @@ Page(
 
           if (!status || status.status !== "success" || !status.data) {
             const text = "Cannot read device status";
-            this.state.message = null;
-            deleteWidget(messageWidget)
-            createWidget(widget.TEXT, {
-              ...FETCH_RESULT_TEXT,
-              text: text,
-            });
+            this.removeMessage();
+            showMessage(text)
             vibrator.start();
             return;
           }
@@ -66,7 +75,7 @@ Page(
             power ? "ON" : "OFF"
           ];
 
-          createWidget(widget.WIDGET_PICKER, {
+          pickerWidget = createWidget(widget.WIDGET_PICKER, {
             title: 'Airstage',
             subtitle: 'Fujitsu General',
             nb_of_columns: 4,
@@ -112,19 +121,15 @@ Page(
 
               if (eventType === 2) {
                 this.setState()
+                vibrator.start();
               }
             },
           })
-          this.state.message = null;
-          deleteWidget(messageWidget)
+          this.removeMessage()
         }).catch((error) => {
           const text = String(error)
-          this.state.message = null;
-          deleteWidget(messageWidget)
-          createWidget(widget.TEXT, {
-            ...FETCH_RESULT_TEXT,
-            text: text,
-          });
+          this.removeMessage()
+          showMessage(text)
           vibrator.start();
           return;
         });
@@ -142,17 +147,32 @@ Page(
         }
       })
         .then((response) => {
+          deleteWidget(pickerWidget)
           if (response.result.status === "success") {
-
-            console.log("Settings updated successfully");
+            this.state.message = "Settings updated successfully";
+            showMessage(this.state.message)
+            setTimeout(() => {
+              this.removeMessage();
+              this.fetchStatus();
+            }, 2000);
           } else {
-            logger.log("SET_STATE failed: " + JSON.stringify(response.result));
+            this.state.message = "SET_STATE failed: " + JSON.stringify(response.result);
+            showMessage(this.state.message)
             vibrator.start();
+            setTimeout(() => {
+              this.removeMessage();
+              this.fetchStatus();
+            }, 2000);
           }
         })
         .catch((error) => {
-          logger.log("SET_STATE ERROR: " + String(error));
+          this.state.message = "SET_STATE ERROR: " + String(error);
+          showMessage(this.state.message)
           vibrator.start();
+          setTimeout(() => {
+            this.removeMessage();
+            this.fetchStatus();
+          }, 2000);
         });
     },
   })

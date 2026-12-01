@@ -13,8 +13,7 @@
     "description": "Control Airstage AC state from your Amazfit smartwatch."
   },
   "permissions": [
-    "data:os.device.info",
-    "device:os.local_storage"
+    "data:os.device.info"
   ],
   "runtime": {
     "apiVersion": {
