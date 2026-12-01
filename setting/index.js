@@ -22,7 +22,6 @@ AppSettingsPage({
                             margin: "1em 1em 0.5em 1em",
                             fontSize: "1.4rem",
                             fontWeight: "bold",
-                            justifyContent: "center",
                         },
                     },
                     ["Airstage Mini Settings"]
