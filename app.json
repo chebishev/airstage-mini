@@ -5,15 +5,16 @@
     "appName": "Airstage Mini",
     "appType": "app",
     "version": {
-      "code": 1,
-      "name": "1.0.1"
+      "code": 2,
+      "name": "1.0.2"
     },
     "icon": "icon.png",
     "vender": "chebishev",
     "description": "Control Airstage AC state from your Amazfit smartwatch."
   },
   "permissions": [
-    "data:os.device.info"
+    "data:os.device.info",
+    "device:os.local_storage"
   ],
   "runtime": {
     "apiVersion": {
@@ -32,6 +33,9 @@
         },
         "app-side": {
           "path": "app-side/index"
+        },
+        "setting": {
+          "path": "setting/index"
         }
       },
       "platforms": [

@@ -6,13 +6,12 @@ import {
   deleteWidget
 } from "@zos/ui";
 import { pickerColumn, FETCH_RESULT_TEXT } from "zosLoader:./index.[pf].layout.js";
-import { MODE, FAN, TEMPERATURES, STATES } from "../modules/api-config";
+import { MODE, FAN, TEMPERATURES, STATES } from "../modules/constants";
 import { Vibrator } from "@zos/sensor";
 import { setPageBrightTime } from "@zos/display";
 
 const logger = Logger.getLogger("airstage_mini");
 const vibrator = new Vibrator();
-setPageBrightTime({ brightTime: 60000 });
 let messageWidget = null
 
 Page(
@@ -48,9 +47,9 @@ Page(
             this.state.message = null;
             deleteWidget(messageWidget)
             createWidget(widget.TEXT, {
-                ...FETCH_RESULT_TEXT,
-                text: text,
-              });
+              ...FETCH_RESULT_TEXT,
+              text: text,
+            });
             vibrator.start();
             return;
           }
@@ -66,7 +65,7 @@ Page(
             temperature,
             power ? "ON" : "OFF"
           ];
-          
+
           createWidget(widget.WIDGET_PICKER, {
             title: 'Airstage',
             subtitle: 'Fujitsu General',
@@ -123,11 +122,11 @@ Page(
           this.state.message = null;
           deleteWidget(messageWidget)
           createWidget(widget.TEXT, {
-                ...FETCH_RESULT_TEXT,
-                text: text,
-              });
-            vibrator.start();
-            return;
+            ...FETCH_RESULT_TEXT,
+            text: text,
+          });
+          vibrator.start();
+          return;
         });
     },
     setState() {
@@ -144,7 +143,7 @@ Page(
       })
         .then((response) => {
           if (response.result.status === "success") {
-            
+
             console.log("Settings updated successfully");
           } else {
             logger.log("SET_STATE failed: " + JSON.stringify(response.result));

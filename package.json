@@ -1,6 +1,6 @@
 {
   "name": "Airstage Mini",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Control Airstage AC state from your Amazfit smartwatch.",
   "main": "app.js",
   "scripts": {
