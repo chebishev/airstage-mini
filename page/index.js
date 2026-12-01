@@ -3,16 +3,27 @@ import { BasePage } from "@zeppos/zml/base-page";
 import {
   createWidget,
   widget,
+  deleteWidget
 } from "@zos/ui";
 import { pickerColumn, FETCH_RESULT_TEXT } from "zosLoader:./index.[pf].layout.js";
 import { MODE, FAN, TEMPERATURES, STATES } from "../modules/api-config";
+import { Vibrator } from "@zos/sensor";
+import { setPageBrightTime } from "@zos/display";
 
 const logger = Logger.getLogger("airstage_mini");
+const vibrator = new Vibrator();
+setPageBrightTime({ brightTime: 60000 });
+let messageWidget = null
 
 Page(
   BasePage({
     state: {
-      selectedValues: []
+      selectedValues: [],
+      message: null
+    },
+
+    onInit() {
+      setPageBrightTime({ brightTime: 60000 });
     },
 
     build() {
@@ -20,6 +31,12 @@ Page(
     },
 
     fetchStatus() {
+      this.state.message = "Loading AC state..."
+      messageWidget = createWidget(widget.TEXT, {
+        ...FETCH_RESULT_TEXT,
+        text: this.state.message,
+      })
+
       this.request({
         method: "GET_STATUS",
       })
@@ -28,11 +45,13 @@ Page(
 
           if (!status || status.status !== "success" || !status.data) {
             const text = "Cannot read device status";
+            this.state.message = null;
+            deleteWidget(messageWidget)
             createWidget(widget.TEXT, {
                 ...FETCH_RESULT_TEXT,
                 text: text,
               });
-
+            vibrator.start();
             return;
           }
 
@@ -47,7 +66,7 @@ Page(
             temperature,
             power ? "ON" : "OFF"
           ];
-
+          
           createWidget(widget.WIDGET_PICKER, {
             title: 'Airstage',
             subtitle: 'Fujitsu General',
@@ -97,13 +116,17 @@ Page(
               }
             },
           })
+          this.state.message = null;
+          deleteWidget(messageWidget)
         }).catch((error) => {
           const text = String(error)
+          this.state.message = null;
+          deleteWidget(messageWidget)
           createWidget(widget.TEXT, {
                 ...FETCH_RESULT_TEXT,
                 text: text,
               });
-
+            vibrator.start();
             return;
         });
     },
@@ -121,13 +144,16 @@ Page(
       })
         .then((response) => {
           if (response.result.status === "success") {
+            
             console.log("Settings updated successfully");
           } else {
             logger.log("SET_STATE failed: " + JSON.stringify(response.result));
+            vibrator.start();
           }
         })
         .catch((error) => {
           logger.log("SET_STATE ERROR: " + String(error));
+          vibrator.start();
         });
     },
   })
