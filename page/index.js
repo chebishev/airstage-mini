@@ -2,7 +2,8 @@ import { BasePage } from "@zeppos/zml/base-page";
 import {
   createWidget,
   widget,
-  deleteWidget
+  deleteWidget,
+  prop,
 } from "@zos/ui";
 import { pickerColumn, FETCH_RESULT_TEXT } from "zosLoader:./index.[pf].layout.js";
 import { MODE, FAN, TEMPERATURES, STATES } from "../modules/constants";
@@ -10,21 +11,15 @@ import { Vibrator } from "@zos/sensor";
 import { setPageBrightTime } from "@zos/display";
 
 const vibrator = new Vibrator();
-let messageWidget = null
-let pickerWidget = null
 
-showMessage = (text) => {
-  messageWidget = createWidget(widget.TEXT, {
-    ...FETCH_RESULT_TEXT,
-    text: text,
-  })
-}
+let pickerWidget = null;
+let messageWidget = null;
+let isUpdating = false;
 
 Page(
   BasePage({
     state: {
       selectedValues: [],
-      message: null
     },
 
     onInit() {
@@ -35,20 +30,24 @@ Page(
       this.fetchStatus();
     },
 
-    removeMessage() {
+    showError(text) {
+      if (pickerWidget) {
+        pickerWidget.setProperty(prop.SUBTITLE, text);
+        return;
+      }
+
       if (messageWidget) {
         deleteWidget(messageWidget);
         messageWidget = null;
       }
-      if (this.state.message) {
-        this.state.message = null;
-      }
+
+      messageWidget = createWidget(widget.TEXT, {
+        ...FETCH_RESULT_TEXT,
+        text,
+      });
     },
 
     fetchStatus() {
-      this.state.message = "Loading AC state..."
-      showMessage(this.state.message)
-
       this.request({
         method: "GET_STATUS",
       })
@@ -56,86 +55,98 @@ Page(
           const status = response.result;
 
           if (!status || status.status !== "success" || !status.data) {
-            const text = "Cannot read device status";
-            this.removeMessage();
-            showMessage(text)
+            this.showError("Cannot read device status");
             vibrator.start();
             return;
           }
 
-          const fan = status.data.fan_speed
-          const mode = status.data.operating_mode
-          const temperature = String(status.data.temperature)
-          const power = status.data.power
+          const model = status.data.model;
+          const fan = status.data.fan_speed;
+          const mode = status.data.operating_mode;
+          const temperature = String(status.data.temperature);
+          const power = status.data.power;
 
           this.state.selectedValues = [
             mode,
             fan,
             temperature,
-            power ? "ON" : "OFF"
+            power ? "ON" : "OFF",
           ];
 
+          if (messageWidget) {
+            deleteWidget(messageWidget);
+            messageWidget = null;
+          }
+
+          if (pickerWidget) {
+            deleteWidget(pickerWidget);
+            pickerWidget = null;
+          }
+
           pickerWidget = createWidget(widget.WIDGET_PICKER, {
-            title: 'Airstage',
-            subtitle: 'Fujitsu General',
+            title: model,
+            subtitle: "Online",
             nb_of_columns: 4,
-            init_col_index: 3, // focus on the power
+            init_col_index: 3,
             data_config: [
               {
                 data_array: MODE,
                 init_val_index: MODE.indexOf(mode),
-                unit: 'Mode',
+                unit: "Mode",
                 support_loop: true,
-                ...pickerColumn
+                ...pickerColumn,
               },
               {
                 data_array: FAN,
                 init_val_index: FAN.indexOf(fan),
-                unit: 'Fan',
+                unit: "Fan",
                 support_loop: true,
-                ...pickerColumn
+                ...pickerColumn,
               },
               {
                 data_array: TEMPERATURES,
                 init_val_index: TEMPERATURES.indexOf(temperature),
-                unit: '°C',
+                unit: "°C",
                 support_loop: true,
-                ...pickerColumn
+                ...pickerColumn,
               },
               {
                 data_array: STATES,
                 init_val_index: power ? 0 : 1,
-                unit: 'Power',
+                unit: "Power",
                 support_loop: true,
-                ...pickerColumn
+                ...pickerColumn,
               },
             ],
+
             picker_cb: (picker, eventType, column, valueIndex) => {
+              if (isUpdating) return;
 
               if (eventType === 1 && column !== undefined) {
-
                 const arrays = [MODE, FAN, TEMPERATURES, STATES];
-
                 this.state.selectedValues[column] = arrays[column][valueIndex];
               }
 
               if (eventType === 2) {
-                this.setState()
-                vibrator.start();
+                this.setState();
               }
             },
-          })
-          this.removeMessage()
-        }).catch((error) => {
-          const text = String(error)
-          this.removeMessage()
-          showMessage(text)
+          });
+        })
+        .catch((error) => {
+          this.showError(String(error));
           vibrator.start();
-          return;
         });
     },
+
     setState() {
+      if (isUpdating || !pickerWidget) return;
+
+      isUpdating = true;
+
       const [mode, fan, temperature, power] = this.state.selectedValues;
+
+      pickerWidget.setProperty(prop.SUBTITLE, "Updating...");
 
       this.request({
         method: "SET_STATE",
@@ -143,34 +154,32 @@ Page(
           mode,
           fan,
           temperature,
-          power
-        }
+          power,
+        },
       })
         .then((response) => {
-          deleteWidget(pickerWidget)
-          if (response.result.status === "success") {
-            this.state.message = "Settings updated successfully";
-            showMessage(this.state.message)
-            setTimeout(() => {
-              this.removeMessage();
-              this.fetchStatus();
-            }, 2000);
+          const result = response.result;
+
+          if (result && result.status === "success") {
+            pickerWidget.setProperty(
+              prop.SUBTITLE,
+              "Update successful"
+            );
           } else {
-            this.state.message = "SET_STATE failed: " + JSON.stringify(response.result);
-            showMessage(this.state.message)
+            pickerWidget.setProperty(prop.SUBTITLE, "Update failed");
             vibrator.start();
-            setTimeout(() => {
-              this.removeMessage();
-              this.fetchStatus();
-            }, 2000);
           }
         })
         .catch((error) => {
-          this.state.message = "SET_STATE ERROR: " + String(error);
-          showMessage(this.state.message)
+          pickerWidget.setProperty(
+            prop.SUBTITLE,
+            "SET_STATE error"
+          );
           vibrator.start();
+        })
+        .then(() => {
           setTimeout(() => {
-            this.removeMessage();
+            isUpdating = false;
             this.fetchStatus();
           }, 2000);
         });

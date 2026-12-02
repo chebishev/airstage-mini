@@ -3,7 +3,7 @@ import { BaseSideService } from "@zeppos/zml/base-side";
 async function fetchData(res, path, method = "GET", data = null) {
   const API_KEY = settings.settingsStorage.getItem("apiKey");
   const API_URL = settings.settingsStorage.getItem("apiUrl");
-
+  
   try {
     const response = await fetch({
       url: `${API_URL}${path}`,
@@ -14,7 +14,7 @@ async function fetchData(res, path, method = "GET", data = null) {
       },
       body: data !== null ? JSON.stringify(data) : undefined
     });
-
+    
     let resBody = response.body;
 
     if (typeof resBody === "string") {
@@ -24,6 +24,17 @@ async function fetchData(res, path, method = "GET", data = null) {
         // Keep original response
       }
     }
+
+    if (response.status < 200 || response.status >= 300) {
+      res(null, {
+        result: {
+          status: "error",
+          message: `HTTP ${response.status}: ${JSON.stringify(resBody)}`
+        }
+      });
+      return;
+    }
+
 
     res(null, { result: resBody });
 
@@ -39,8 +50,6 @@ async function fetchData(res, path, method = "GET", data = null) {
 
 AppSideService(
   BaseSideService({
-    onInit() { },
-
     onRequest(req, res) {
       if (req.method === "GET_STATUS") {
         const endpoint =
@@ -78,9 +87,5 @@ AppSideService(
         message: `Unknown method: ${req.method}`
       });
     },
-
-    onRun() { },
-
-    onDestroy() { },
   })
 );
