@@ -1,15 +1,11 @@
-const API_KEY = "put-your-superstrong-and-long-random-key-here"
-const API_URL = "http://127.0.0.1:8000"
-const GET_DATA_ENDPOINT = "/device/status"
-const SET_STATE_ENDPOINT = "/device/settings"
-
 AppSettingsPage({
     state: {
-        apiKey: API_KEY,
-        apiUrl: API_URL,
-        getDataEndpoint: GET_DATA_ENDPOINT,
-        setStateEndpoint: SET_STATE_ENDPOINT,
+        apiKey: "",
+        apiUrl: "",
+        getDataEndpoint: "",
+        setStateEndpoint: "",
     },
+
     build(props) {
         this.loadState(props);
 
@@ -26,6 +22,7 @@ AppSettingsPage({
                     },
                     ["Airstage Mini Settings"]
                 ),
+
                 Section(
                     { title: "Server Settings:" },
                     [
@@ -37,6 +34,7 @@ AppSettingsPage({
                                 this.state.apiKey = value;
                             },
                         }),
+
                         TextInput({
                             label: "API URL",
                             value: this.state.apiUrl,
@@ -45,6 +43,7 @@ AppSettingsPage({
                                 this.state.apiUrl = value;
                             },
                         }),
+
                         TextInput({
                             label: "Get State Endpoint",
                             value: this.state.getDataEndpoint,
@@ -53,6 +52,7 @@ AppSettingsPage({
                                 this.state.getDataEndpoint = value;
                             },
                         }),
+
                         TextInput({
                             label: "Set State Endpoint",
                             value: this.state.setStateEndpoint,
@@ -63,6 +63,7 @@ AppSettingsPage({
                         }),
                     ]
                 ),
+
                 Button({
                     label: "Save Settings",
                     color: "primary",
@@ -79,19 +80,38 @@ AppSettingsPage({
             ]
         );
     },
+
     loadState(props) {
-        this.state.apiKey = props.settingsStorage.getItem("apiKey", API_KEY);
+        this.state.apiKey =
+            props.settingsStorage.getItem("apiKey", "");
         this.state.apiUrl =
-            props.settingsStorage.getItem("apiUrl", API_URL);
+            props.settingsStorage.getItem("apiUrl", "");
         this.state.getDataEndpoint =
-            props.settingsStorage.getItem("getDataEndpoint", GET_DATA_ENDPOINT);
+            props.settingsStorage.getItem("getDataEndpoint", "");
         this.state.setStateEndpoint =
-            props.settingsStorage.getItem("setStateEndpoint", SET_STATE_ENDPOINT);
+            props.settingsStorage.getItem("setStateEndpoint", "");
     },
+
     saveSettings(props) {
-        props.settingsStorage.setItem("apiKey", this.state.apiKey.trim());
-        props.settingsStorage.setItem("apiUrl", this.state.apiUrl.trim());
-        props.settingsStorage.setItem("getDataEndpoint", this.state.getDataEndpoint.trim());
-        props.settingsStorage.setItem("setStateEndpoint", this.state.setStateEndpoint.trim());
+        const {
+            apiKey,
+            apiUrl,
+            getDataEndpoint,
+            setStateEndpoint,
+        } = this.state;
+
+        if (
+            !apiKey.trim() ||
+            !apiUrl.trim() ||
+            !getDataEndpoint.trim() ||
+            !setStateEndpoint.trim()
+        ) {
+            return;
+        }
+
+        props.settingsStorage.setItem("apiKey", apiKey.trim());
+        props.settingsStorage.setItem("apiUrl", apiUrl.trim());
+        props.settingsStorage.setItem("getDataEndpoint", getDataEndpoint.trim());
+        props.settingsStorage.setItem("setStateEndpoint", setStateEndpoint.trim());
     },
 })
