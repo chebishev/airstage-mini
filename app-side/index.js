@@ -1,11 +1,9 @@
-
 import { BaseSideService } from "@zeppos/zml/base-side";
-const API_KEY = settings.settingsStorage.getItem("apiKey");
-const API_URL = settings.settingsStorage.getItem("apiUrl");
-const GET_DATA_ENDPOINT = settings.settingsStorage.getItem("getDataEndpoint");
-const SET_STATE_ENDPOINT = settings.settingsStorage.getItem("setStateEndpoint");
 
 async function fetchData(res, path, method = "GET", data = null) {
+  const API_KEY = settings.settingsStorage.getItem("apiKey");
+  const API_URL = settings.settingsStorage.getItem("apiUrl");
+
   try {
     const response = await fetch({
       url: `${API_URL}${path}`,
@@ -14,17 +12,21 @@ async function fetchData(res, path, method = "GET", data = null) {
         "Content-Type": "application/json",
         "X-API-Key": API_KEY,
       },
-      body: data ? JSON.stringify(data) : undefined
+      body: data !== null ? JSON.stringify(data) : undefined
     });
 
-    const resBody =
-      typeof response.body === "string"
-        ? JSON.parse(response.body)
-        : response.body;
+    let resBody = response.body;
 
-    res(null, {
-      result: resBody,
-    });
+    if (typeof resBody === "string") {
+      try {
+        resBody = JSON.parse(resBody);
+      } catch {
+        // Keep original response
+      }
+    }
+
+    res(null, { result: resBody });
+
   } catch (error) {
     console.log("fetchData error:", error);
 
@@ -40,24 +42,41 @@ AppSideService(
     onInit() { },
 
     onRequest(req, res) {
-      console.log(res)
-      console.log("ON REQUEST:", JSON.stringify(req));
-      console.log("METHOD:", req.method);
-
       if (req.method === "GET_STATUS") {
-        fetchData(res, GET_DATA_ENDPOINT);
+        const endpoint =
+          settings.settingsStorage.getItem("getDataEndpoint");
+
+        fetchData(res, endpoint);
         return;
       }
 
       if (req.method === "SET_STATE") {
-        fetchData(res, SET_STATE_ENDPOINT, "POST", {
+        const endpoint =
+          settings.settingsStorage.getItem("setStateEndpoint");
+
+        const temperature = Number(req.params.temperature);
+
+        if (!Number.isFinite(temperature)) {
+          res(null, {
+            result: "ERROR",
+            message: "Invalid temperature"
+          });
+          return;
+        }
+
+        fetchData(res, endpoint, "POST", {
           mode: req.params.mode,
           fan: req.params.fan,
-          temperature: Number(req.params.temperature),
+          temperature,
           power: req.params.power === "ON"
         });
         return;
       }
+
+      res(null, {
+        result: "ERROR",
+        message: `Unknown method: ${req.method}`
+      });
     },
 
     onRun() { },
