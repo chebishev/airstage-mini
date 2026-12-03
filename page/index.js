@@ -27,15 +27,11 @@ Page(
     },
 
     build() {
+      this.showMessage("Airstage Mini \nConnecting...");
       this.fetchStatus();
     },
 
-    showError(text) {
-      if (pickerWidget) {
-        pickerWidget.setProperty(prop.SUBTITLE, text);
-        return;
-      }
-
+    showMessage(text) {
       if (messageWidget) {
         deleteWidget(messageWidget);
         messageWidget = null;
@@ -45,6 +41,15 @@ Page(
         ...FETCH_RESULT_TEXT,
         text,
       });
+    },
+
+    showError(text) {
+      if (pickerWidget) {
+        pickerWidget.setProperty(prop.SUBTITLE, text);
+        return;
+      }
+
+      this.showMessage(text);
     },
 
     fetchStatus() {
