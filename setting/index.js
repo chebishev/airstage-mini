@@ -1,9 +1,9 @@
 AppSettingsPage({
     state: {
-        apiKey: "put-your-api-key-here",
-        apiUrl: "http://127.0.0.1:8000",
-        getDataEndpoint: "/device/status",
-        setStateEndpoint: "/device/settings",
+        apiKey: "",
+        apiUrl: "",
+        getDataEndpoint: "",
+        setStateEndpoint: "",
     },
 
     build(props) {
@@ -29,7 +29,7 @@ AppSettingsPage({
                         TextInput({
                             label: "API Key",
                             value: this.state.apiKey,
-                            placeholder: "put-your-superstrong-and-long-random-key-here",
+                            placeholder: "put-api-key-here",
                             onChange: (value) => {
                                 this.state.apiKey = value;
                             },
