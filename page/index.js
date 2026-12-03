@@ -61,6 +61,7 @@ Page(
           }
 
           const model = status.data.model;
+          const connectionStatus = status.data.status;
           const fan = status.data.fan_speed;
           const mode = status.data.operating_mode;
           const temperature = String(status.data.temperature);
@@ -85,7 +86,7 @@ Page(
 
           pickerWidget = createWidget(widget.WIDGET_PICKER, {
             title: model,
-            subtitle: "Online",
+            subtitle: connectionStatus,
             nb_of_columns: 4,
             init_col_index: 3,
             data_config: [
