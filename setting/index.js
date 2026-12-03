@@ -24,7 +24,7 @@ AppSettingsPage({
                 ),
 
                 Section(
-                    { title: "Server Settings:" },
+                    {},
                     [
                         TextInput({
                             label: "API Key",
