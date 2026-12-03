@@ -1,9 +1,9 @@
 AppSettingsPage({
     state: {
-        apiKey: "",
-        apiUrl: "",
-        getDataEndpoint: "",
-        setStateEndpoint: "",
+        apiKey: "put-your-api-key-here",
+        apiUrl: "http://127.0.0.1:8000",
+        getDataEndpoint: "/device/status",
+        setStateEndpoint: "/device/settings",
     },
 
     build(props) {
