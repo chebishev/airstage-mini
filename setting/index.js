@@ -1,9 +1,13 @@
+const DEFAULTS = {
+    apiKey: "put-api-key-here",
+    apiUrl: "http://127.0.0.1:8000",
+    getDataEndpoint: "/device/status",
+    setStateEndpoint: "/device/settings",
+};
+
 AppSettingsPage({
     state: {
-        apiKey: "",
-        apiUrl: "",
-        getDataEndpoint: "",
-        setStateEndpoint: "",
+        ...DEFAULTS,
     },
 
     build(props) {
@@ -29,7 +33,7 @@ AppSettingsPage({
                         TextInput({
                             label: "API Key",
                             value: this.state.apiKey,
-                            placeholder: "put-api-key-here",
+                            placeholder: DEFAULTS.apiKey,
                             onChange: (value) => {
                                 this.state.apiKey = value;
                             },
@@ -38,7 +42,7 @@ AppSettingsPage({
                         TextInput({
                             label: "API URL",
                             value: this.state.apiUrl,
-                            placeholder: "http://127.0.0.1:8000",
+                            placeholder: DEFAULTS.apiUrl,
                             onChange: (value) => {
                                 this.state.apiUrl = value;
                             },
@@ -47,7 +51,7 @@ AppSettingsPage({
                         TextInput({
                             label: "Get State Endpoint",
                             value: this.state.getDataEndpoint,
-                            placeholder: "/device/status",
+                            placeholder: DEFAULTS.getDataEndpoint,
                             onChange: (value) => {
                                 this.state.getDataEndpoint = value;
                             },
@@ -56,7 +60,7 @@ AppSettingsPage({
                         TextInput({
                             label: "Set State Endpoint",
                             value: this.state.setStateEndpoint,
-                            placeholder: "/device/settings",
+                            placeholder: DEFAULTS.setStateEndpoint,
                             onChange: (value) => {
                                 this.state.setStateEndpoint = value;
                             },
@@ -83,13 +87,16 @@ AppSettingsPage({
 
     loadState(props) {
         this.state.apiKey =
-            props.settingsStorage.getItem("apiKey", "");
+            props.settingsStorage.getItem("apiKey") || DEFAULTS.apiKey;
+
         this.state.apiUrl =
-            props.settingsStorage.getItem("apiUrl", "");
+            props.settingsStorage.getItem("apiUrl") || DEFAULTS.apiUrl;
+
         this.state.getDataEndpoint =
-            props.settingsStorage.getItem("getDataEndpoint", "");
+            props.settingsStorage.getItem("getDataEndpoint") || DEFAULTS.getDataEndpoint;
+
         this.state.setStateEndpoint =
-            props.settingsStorage.getItem("setStateEndpoint", "");
+            props.settingsStorage.getItem("setStateEndpoint") || DEFAULTS.setStateEndpoint;
     },
 
     saveSettings(props) {
