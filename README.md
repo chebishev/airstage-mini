@@ -53,6 +53,4 @@ MIT License
 ![Image](./screenshots/settings.jpg)
 
 ## Demo Video
-
-## Demo Video ##
 [![YouTube](./screenshots/thumbnail.jpg)](https://youtu.be/ot1mcGl4_eYZw)
