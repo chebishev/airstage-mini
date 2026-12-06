@@ -56,5 +56,5 @@ MIT License
 [![YouTube](./screenshots/thumbnail.jpg)](https://youtu.be/ot1mcGl4_eYZw)
 
 ## How to run the provided Python server:
-[![YouTube](./screenshots/thumbnail2.jpg)](https://youtu.be/s2AFw1hYcYg)
+[![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/s2AFw1hYcYg)
 
