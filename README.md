@@ -37,6 +37,9 @@ The application requires the AIRSTAGE Mini API backend:
 
 [Airstage Mini API](https://github.com/chebishev/airstagemini-api) Inspired by [pyairstage](https://github.com/danielkaldheim/pyairstage)
 
+### How to run the provided Python server:
+[![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/s2AFw1hYcYg)
+
 ## Security
 
 API requests are authenticated using an API key.
@@ -54,7 +57,3 @@ MIT License
 
 ## Demo Video
 [![YouTube](./screenshots/thumbnail.jpg)](https://youtu.be/ot1mcGl4_eYZw)
-
-## How to run the provided Python server:
-[![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/s2AFw1hYcYg)
-
