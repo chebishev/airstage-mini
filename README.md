@@ -37,7 +37,7 @@ The application requires the AIRSTAGE Mini API backend:
 
 [Airstage Mini API](https://github.com/chebishev/airstagemini-api) Inspired by [pyairstage](https://github.com/danielkaldheim/pyairstage)
 
-### How to run the provided Python server:
+### How to run the provided Python server at home on Windows PC:
 [![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/s2AFw1hYcYg)
 
 ## Security
